@@ -115,3 +115,33 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 **Rejected.** Live shuttle positions in the first release.
 
 **Companion.** [#3](https://github.com/UAMS-Web/uams-wayfinding-app/issues/3)
+
+## 2026-12-26 The app identifier is `edu.uams.wayfinding` (#4)
+
+**Decision.** Both phone projects use `edu.uams.wayfinding`.
+
+**Why.** It names UAMS and the app and nothing else. The stores do not allow it to change after the first submission.
+
+**Rejected.** An identifier with the name of a vendor or a department, which can change while the app does not.
+
+**Companion.** [#4](https://github.com/UAMS-Web/uams-wayfinding-app/issues/4)
+
+## 2026-12-26 Placeholder icons until the artwork is approved (#4)
+
+**Decision.** The icon and launch screen are plain placeholders with no UAMS logo.
+
+**Why.** No one has yet been named to approve a UAMS app icon. The setup does not need to wait for that; store submission does.
+
+**Rejected.** Using a logo from the website without approval.
+
+**Companion.** [#13](https://github.com/UAMS-Web/uams-wayfinding-app/issues/13)
+
+## 2026-12-26 Capacitor 8 and Node 22 (#4)
+
+**Decision.** The app uses Capacitor 8.7.2, with every version in `package.json` exact. The oldest systems supported are iOS 15 and Android 7, with an Android web view of version 90 or later.
+
+**Why.** Capacitor 9 needs Node 24, and the project's other tools and the shared engine run on Node 22.
+
+**Rejected.** Capacitor 9 now, which would move every contributor to a newer Node for no feature the app uses.
+
+**Companion.** [#4](https://github.com/UAMS-Web/uams-wayfinding-app/issues/4)

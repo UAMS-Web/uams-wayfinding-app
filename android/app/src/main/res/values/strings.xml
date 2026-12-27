@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">UAMS Wayfinding</string>
+    <string name="title_activity_main">UAMS Wayfinding</string>
+    <string name="package_name">edu.uams.wayfinding</string>
+    <string name="custom_url_scheme">edu.uams.wayfinding</string>
+</resources>
