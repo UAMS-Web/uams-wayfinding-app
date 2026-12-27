@@ -34,7 +34,7 @@ In Windows PowerShell, use `.\gradlew.bat assembleDebug`. The app is written to 
 
 ```sh
 cd ios/App
-xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug build
+xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build build
 ```
 
 ## Check
@@ -45,6 +45,8 @@ xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuratio
 | `npm run test:browser`                                                   | The start screen in a phone-sized browser: branding, contrast, large text, and no request to another server. Run `npx playwright install chromium` once first. |
 | `npm run lint`, `npm run types`, `npm run test:format`, `npm run unused` | Code quality                                                                                                                                                   |
 | `npm run audit`, `npm run licenses`                                      | Known vulnerabilities and licenses of what ships                                                                                                               |
+
+The **Phone builds** workflow builds both apps on GitHub, opens them on an Android emulator with no connection and in the iOS simulator, and keeps a screenshot of each. It runs when `main` changes, and can be started from the Actions tab.
 
 ## The shared engine
 
