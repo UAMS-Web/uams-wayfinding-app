@@ -8,7 +8,7 @@ This version opens to a start screen, with or without a connection. It has no pl
 
 | For                              | Needs                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------ |
-| The web interface and its checks | Node 22.13 or later                                                      |
+| The web interface and its checks | Node 22.18 or later                                                      |
 | Android                          | JDK 21, and the Android SDK with platform 36 and build tools 35 or later |
 | iPhone                           | A Mac with Xcode 26 or later                                             |
 
@@ -45,6 +45,8 @@ xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuratio
 | `npm run test:browser`                                                   | The start screen in a phone-sized browser: branding, contrast, large text, and no request to another server. Run `npx playwright install chromium` once first. |
 | `npm run lint`, `npm run types`, `npm run test:format`, `npm run unused` | Code quality                                                                                                                                                   |
 | `npm run audit`, `npm run licenses`                                      | Known vulnerabilities and licenses of what ships                                                                                                               |
+
+The **Checks** workflow runs all of these on every pull request.
 
 The **Phone builds** workflow builds both apps on GitHub, opens them on an Android emulator with no connection and in the iOS simulator, and keeps a screenshot of each. It runs when `main` changes, and can be started from the Actions tab.
 

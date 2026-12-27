@@ -25,6 +25,25 @@ test('the engine is a released file at an exact version', () => {
     });
 });
 
+test('the oldest Node version named here is new enough for every installed package', () => {
+    const { node } = JSON.parse(read('package.json')).engines;
+    const minor = Number(node.match(/^>=22\.(\d+)$/)[1]);
+    expect(read('.github/workflows/checks.yml')).toContain(`node-version: 22.${minor}.0\n`);
+    // The lowest Node 22 release one part of a range takes, or none.
+    const lowest = (part) => {
+        const [, sign, major, from = 0] = part.match(/^(\^|>=?)?\s*v?(\d+)(?:\.(\d+))?/) ?? [];
+        if (major === '22') return Number(from);
+        return sign?.startsWith('>') && Number(major) < 22 ? 0 : Infinity;
+    };
+    const installed = Object.entries(JSON.parse(read('package-lock.json')).packages);
+    const tooNew = installed.filter(([, { engines }]) => {
+        const range = engines?.node ?? '*';
+        return range !== '*' && range.split('||').every((part) => lowest(part.trim()) > minor);
+    });
+    expect(installed.length).toBeGreaterThan(100);
+    expect(tooNew.map(([name]) => name)).toEqual([]);
+});
+
 test('Android asks for the network and nothing else', () => {
     const manifest = read('android/app/src/main/AndroidManifest.xml');
     const permissions = manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g).toArray();
