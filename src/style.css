@@ -9,20 +9,6 @@
     line-height: 1.5;
 }
 
-/* An iPhone applies the visitor's text size only to Apple's own text styles. */
-@supports (font: -apple-system-body) {
-    :root {
-        font: -apple-system-body;
-        font-family: system-ui, sans-serif;
-        line-height: 1.5;
-    }
-
-    /* The style is 17 pixels at the default setting. Sizes below are in `em`, so they follow this. */
-    body {
-        font-size: calc(16em / 17);
-    }
-}
-
 body {
     overflow-wrap: break-word;
     margin: 0;
@@ -31,9 +17,8 @@ body {
 header {
     background: var(--uams-red);
     color: var(--surface);
-    padding: 1.5em max(1.25em, env(safe-area-inset-right)) 1.5em
-        max(1.25em, env(safe-area-inset-left));
-    padding-top: calc(1.5em + env(safe-area-inset-top));
+    padding: 1.5rem 1.25rem;
+    padding-top: calc(1.5rem + env(safe-area-inset-top));
 }
 
 h1,
@@ -43,19 +28,18 @@ h2 {
 }
 
 h1 {
-    font-size: 1.5em;
+    font-size: 1.5rem;
 }
 
 h2 {
-    font-size: 1.25em;
+    font-size: 1.25rem;
 }
 
 main {
-    padding: 1.5em max(1.25em, env(safe-area-inset-right)) 1.5em
-        max(1.25em, env(safe-area-inset-left));
-    padding-bottom: calc(1.5em + env(safe-area-inset-bottom));
+    padding: 1.5rem 1.25rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 p {
-    margin: 1em 0 0;
+    margin: 1rem 0 0;
 }
