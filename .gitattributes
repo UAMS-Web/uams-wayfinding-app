@@ -6,6 +6,9 @@ docs/DECISIONS.md merge=union
 /*.json text eol=lf
 /README.md text eol=lf
 /.prettierrc.json text eol=lf
+# Capacitor writes these with LF on every sync.
+*.gradle text eol=lf
+*.swift text eol=lf
 gradlew text eol=lf
 *.bat text eol=crlf
 *.png binary
