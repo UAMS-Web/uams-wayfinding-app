@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.claude/worktrees/
+Package.resolved
+
+# Signing keys and local settings never go into this repository.
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+.env
+.env.*

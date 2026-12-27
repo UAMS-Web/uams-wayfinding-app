@@ -1,0 +1,45 @@
+:root {
+    --uams-red: #9d2235;
+    --text: #222;
+    --surface: #fff;
+    color: var(--text);
+    background: var(--surface);
+    font-family: system-ui, sans-serif;
+    font-size: 100%;
+    line-height: 1.5;
+}
+
+body {
+    overflow-wrap: break-word;
+    margin: 0;
+}
+
+header {
+    background: var(--uams-red);
+    color: var(--surface);
+    padding: 1.5rem 1.25rem;
+    padding-top: calc(1.5rem + env(safe-area-inset-top));
+}
+
+h1,
+h2 {
+    line-height: 1.25;
+    margin: 0;
+}
+
+h1 {
+    font-size: 1.5rem;
+}
+
+h2 {
+    font-size: 1.25rem;
+}
+
+main {
+    padding: 1.5rem 1.25rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+p {
+    margin: 1rem 0 0;
+}

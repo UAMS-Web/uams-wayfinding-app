@@ -1,0 +1,51 @@
+{
+    "name": "uams-wayfinding-app",
+    "version": "0.1.0",
+    "private": true,
+    "description": "The UAMS campus wayfinding app for iPhone and Android",
+    "license": "MIT",
+    "type": "module",
+    "engines": {
+        "node": ">=22.13"
+    },
+    "browserslist": [
+        "iOS >= 15",
+        "Chrome >= 90"
+    ],
+    "scripts": {
+        "build": "vite build",
+        "sync": "npm run build && cap sync",
+        "test": "vitest run --coverage",
+        "test:browser": "npm run build && playwright test",
+        "format": "prettier --write .",
+        "test:format": "prettier --check .",
+        "lint": "eslint .",
+        "types": "tsc --project tsconfig.json",
+        "unused": "knip",
+        "audit": "npm audit --omit=dev --audit-level=moderate && npm audit --audit-level=high",
+        "licenses": "license-checker-rseidelsohn --production --excludePrivatePackages --summary --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;0BSD;Apache-2.0\""
+    },
+    "dependencies": {
+        "@aether/wayfinding": "https://github.com/UAMS-Web/aether-campus-wayfinding-app/releases/download/v0.1.0/aether-wayfinding-0.1.0.tgz",
+        "@capacitor/android": "8.7.2",
+        "@capacitor/core": "8.7.2",
+        "@capacitor/ios": "8.7.2"
+    },
+    "devDependencies": {
+        "@capacitor/cli": "8.7.2",
+        "@eslint/js": "10.0.1",
+        "@playwright/test": "1.66.1",
+        "@vitest/coverage-v8": "5.1.2",
+        "eslint": "10.17.0",
+        "eslint-plugin-compat": "7.0.2",
+        "eslint-plugin-unicorn": "80.0.0",
+        "globals": "17.15.1",
+        "knip": "6.58.0",
+        "license-checker-rseidelsohn": "4.4.2",
+        "prettier": "3.10.3",
+        "typescript": "6.0.3",
+        "typescript-eslint": "8.77.0",
+        "vite": "8.4.6",
+        "vitest": "5.1.2"
+    }
+}
