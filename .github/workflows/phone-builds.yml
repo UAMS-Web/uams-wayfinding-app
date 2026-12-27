@@ -125,6 +125,7 @@ jobs:
               xcrun simctl terminate "$PHONE" edu.uams.wayfinding
               xcrun simctl launch "$PHONE" edu.uams.wayfinding
               sleep 20
+              xcrun simctl spawn "$PHONE" launchctl list | grep edu.uams.wayfinding
               xcrun simctl io "$PHONE" screenshot "$1"
           }
           # The same size twice gives the same picture, so a difference below comes from the setting.
