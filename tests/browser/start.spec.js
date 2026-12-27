@@ -108,6 +108,7 @@ test('text stays clear of a cutout at the side of the screen', async ({ page }) 
 test('the built styles keep the iPhone text size setting', async ({ page }) => {
     await page.goto('/');
     const url = await page.locator('link[rel=stylesheet]').evaluate((link) => link.href);
-    const styles = await (await page.request.get(url)).text();
+    const response = await page.request.get(url);
+    const styles = await response.text();
     expect(styles).toMatch(/@supports \(font:\s*-apple-system-body\)\s*\{\s*:root\s*\{\s*font:/);
 });
