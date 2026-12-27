@@ -1,0 +1,48 @@
+# Runs every command in the README's Check table on the oldest Node version the app supports.
+# Each step runs even when an earlier one failed, so one push reports every failure.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # The oldest version in `engines` in package.json. A unit test compares the two.
+          node-version: 22.18.0
+      - run: npm ci --ignore-scripts
+      - run: npm run test:format
+      - if: ${{ !cancelled() }}
+        run: npm run lint
+      - if: ${{ !cancelled() }}
+        run: npm run types
+      - if: ${{ !cancelled() }}
+        run: npm run unused
+      - if: ${{ !cancelled() }}
+        run: npm test
+      - if: ${{ !cancelled() }}
+        run: npx playwright install --with-deps chromium
+      - if: ${{ !cancelled() }}
+        run: npm run test:browser
+      - if: ${{ !cancelled() }}
+        run: npm run licenses
+      - if: ${{ !cancelled() }}
+        run: npm run audit
