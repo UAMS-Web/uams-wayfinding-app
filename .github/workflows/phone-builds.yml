@@ -110,13 +110,31 @@ jobs:
           PHONE=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
           xcrun simctl list devices available | grep "$PHONE"
           xcrun simctl bootstatus "$PHONE" -b
+          # A fixed status bar, so that two screenshots differ only when the app does.
+          xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
+          xcrun simctl ui "$PHONE" content_size large # the default size
           xcrun simctl install "$PHONE" "$APP"
           xcrun simctl launch "$PHONE" edu.uams.wayfinding | tee launch.txt
           sleep 20
           xcrun simctl spawn "$PHONE" launchctl list | grep edu.uams.wayfinding
           xcrun simctl io "$PHONE" screenshot ios.png
+          echo "PHONE=$PHONE" >> "$GITHUB_ENV"
+      - name: Follow the phone's text size
+        run: |
+          open_app() {
+              xcrun simctl terminate "$PHONE" edu.uams.wayfinding
+              xcrun simctl launch "$PHONE" edu.uams.wayfinding
+              sleep 20
+              xcrun simctl io "$PHONE" screenshot "$1"
+          }
+          # The same size twice gives the same picture, so a difference below comes from the setting.
+          open_app ios-again.png
+          cmp ios.png ios-again.png
+          xcrun simctl ui "$PHONE" content_size accessibility-large
+          open_app ios-large-text.png
+          if cmp -s ios.png ios-large-text.png; then echo 'The text did not grow.'; exit 1; fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-screen
-          path: ios.png
+          path: ios*.png

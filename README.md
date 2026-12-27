@@ -48,7 +48,7 @@ xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuratio
 
 The **Checks** workflow runs all of these on every pull request.
 
-The **Phone builds** workflow builds both apps on GitHub, opens them on an Android emulator with no connection and in the iOS simulator, and keeps a screenshot of each. It runs when `main` changes, and can be started from the Actions tab.
+The **Phone builds** workflow builds both apps on GitHub, opens them on an Android emulator with no connection and in the iOS simulator, and keeps a screenshot of each. It also opens the iPhone app at a larger text size and fails if the screen looks the same. It runs when `main` changes, and can be started from the Actions tab.
 
 ## The shared engine
 

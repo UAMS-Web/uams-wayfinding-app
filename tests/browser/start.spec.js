@@ -83,3 +83,31 @@ test('large text does not push the page sideways', async ({ page }) => {
     );
     expect(overflow).toBe(0);
 });
+
+test('text stays clear of a cutout at the side of the screen', async ({ page }) => {
+    const sides = () =>
+        page.locator('h1, h2, p').evaluateAll((elements) =>
+            elements.map((element) => {
+                const { left, right } = element.getBoundingClientRect();
+                return [left, innerWidth - right];
+            }),
+        );
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/');
+    await expect(page.getByRole('status')).not.toBeEmpty();
+    expect(await sides()).toEqual(Array.from({ length: 3 }, () => [20, 20]));
+
+    const browser = await page.context().newCDPSession(page);
+    await browser.send('Emulation.setSafeAreaInsetsOverride', {
+        insets: { top: 0, right: 59, bottom: 21, left: 59 },
+    });
+    await expect.poll(sides).toEqual(Array.from({ length: 3 }, () => [59, 59]));
+    expect(await page.locator('header').boundingBox()).toMatchObject({ x: 0, width: 844 });
+});
+
+test('the built styles keep the iPhone text size setting', async ({ page }) => {
+    await page.goto('/');
+    const url = await page.locator('link[rel=stylesheet]').evaluate((link) => link.href);
+    const styles = await (await page.request.get(url)).text();
+    expect(styles).toMatch(/@supports \(font:\s*-apple-system-body\)\s*\{\s*:root\s*\{\s*font:/);
+});
