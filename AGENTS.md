@@ -6,7 +6,11 @@ Everything above the generated section below belongs to this repository and is e
 
 ## About this repository
 
-Replace this section with what an agent needs to know before working here: what the repository is, how to install and run it, how to run its tests and checks, the conventions it follows, and anything that is true of this repository alone. The shared skills and rules below cover the organization-wide conventions; do not repeat them here.
+The UAMS campus wayfinding app: UAMS configuration and branding around the shared engine from [`aether-campus-wayfinding-app`](https://github.com/UAMS-Web/aether-campus-wayfinding-app). The UAMS website plans the routes, through the [`aether-campus-wayfinding`](https://github.com/UAMS-Web/aether-campus-wayfinding) add-on. The app itself is not built yet.
+
+- **This repository is public.** Never commit facilities drawings, internal addresses or keys.
+- **Read [`docs/DECISIONS.md`](docs/DECISIONS.md) before proposing a change to the scope.** It holds what was decided and what was rejected.
+- **Before merging a change to that file,** run `node .claude/skills/decision-log/scripts/check-decision-log-order.mjs` and read the line it prints.
 
 <!-- uams-claude-skills:begin -->
 ## Shared skills and rules
