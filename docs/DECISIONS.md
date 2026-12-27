@@ -96,9 +96,9 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 
 **Companion.** [#3](https://github.com/UAMS-Web/uams-wayfinding-app/issues/3)
 
-## 2026-12-26 OpenStreetMap is only a check (#3)
+## 2026-12-26 OpenStreetMap only checks the walkways (#3)
 
-**Decision.** The web team draws the walkways. OpenStreetMap may be compared with the result, and nothing is copied or traced from it.
+**Decision.** The web team draws the walkways, and OpenStreetMap is used only to check them. Entrance positions come from the UAMS campus drawing until the campus walk corrects them. No wider limit on using OpenStreetMap is decided here.
 
 **Why.** A published database built from it has to be shared under its license. A check leaves UAMS data free of that duty.
 
