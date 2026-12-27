@@ -3,120 +3,120 @@
 name: Phone builds
 
 on:
-    push:
-        branches: [main]
-        paths-ignore: ['**/*.md', '.claude/**', '.agents/**', '.cursor/**']
-    pull_request:
-        paths: ['.github/workflows/phone-builds.yml']
-    workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', '.claude/**', '.agents/**', '.cursor/**']
+  pull_request:
+    paths: ['.github/workflows/phone-builds.yml']
+  workflow_dispatch:
 
 permissions:
-    contents: read
+  contents: read
 
 concurrency:
-    group: phone-builds-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: phone-builds-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-    android:
-        name: Android emulator
-        runs-on: ubuntu-24.04
-        timeout-minutes: 40
+  android:
+    name: Android emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      # The tool that creates the emulator and the emulator itself look in different folders without this.
+      ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --ignore-scripts
+      - run: npm run sync
+      - run: ./gradlew assembleDebug --console=plain
+        working-directory: android
+      - name: Start an emulator
         env:
-            # The tool that creates the emulator and the emulator itself look in different folders without this.
-            ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  node-version: 22
-            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-              with:
-                  distribution: temurin
-                  java-version: 21
-            - run: npm ci --ignore-scripts
-            - run: npm run sync
-            - run: ./gradlew assembleDebug --console=plain
-              working-directory: android
-            - name: Start an emulator
-              env:
-                  IMAGE: system-images;android-36;google_apis;x86_64
-              run: |
-                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-                  sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-                  TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
-                  (yes || true) | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
-                  mkdir -p "$ANDROID_AVD_HOME"
-                  echo no | "$TOOLS/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_7
-                  echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-                  nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-                  sleep 15
-                  kill -0 $! || { cat emulator.log; exit 1; }
-                  timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-            - name: Open the app with no connection
-              run: |
-                  adb shell cmd connectivity airplane-mode enable
-                  adb shell cmd connectivity airplane-mode | tee airplane.txt
-                  grep -qx 'enabled' airplane.txt
-                  if adb shell ping -c 1 -W 3 8.8.8.8; then echo 'The emulator still has a connection.'; exit 1; fi
-                  adb install android/app/build/outputs/apk/debug/app-debug.apk
-                  adb shell am start -W -n edu.uams.wayfinding/.MainActivity
-                  for attempt in $(seq 20); do
-                      sleep 3
-                      adb shell uiautomator dump /sdcard/screen.xml > /dev/null || continue
-                      adb exec-out cat /sdcard/screen.xml > screen.xml
-                      grep -q 'Places and directions are not in this version yet' screen.xml && break
-                  done
-                  adb exec-out screencap -p > android.png
-                  grep -q 'Places and directions are not in this version yet' screen.xml
-            - name: Show that nothing was asked for
-              run: |
-                  adb shell dumpsys package edu.uams.wayfinding | sed -n '/requested permissions:/,/User 0/p' | tee permissions.txt
-                  grep -q 'android.permission.INTERNET' permissions.txt
-                  ! grep -q 'permissioncontroller' screen.xml
-            - if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: android-screen
-                  path: |
-                      android.png
-                      screen.xml
-                      emulator.log
+          IMAGE: system-images;android-36;google_apis;x86_64
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$TOOLS/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          sleep 15
+          kill -0 $! || { cat emulator.log; exit 1; }
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Open the app with no connection
+        run: |
+          adb shell cmd connectivity airplane-mode enable
+          adb shell cmd connectivity airplane-mode | tee airplane.txt
+          grep -qx 'enabled' airplane.txt
+          if adb shell ping -c 1 -W 3 8.8.8.8; then echo 'The emulator still has a connection.'; exit 1; fi
+          adb install android/app/build/outputs/apk/debug/app-debug.apk
+          adb shell am start -W -n edu.uams.wayfinding/.MainActivity
+          for attempt in $(seq 20); do
+              sleep 3
+              adb shell uiautomator dump /sdcard/screen.xml > /dev/null || continue
+              adb exec-out cat /sdcard/screen.xml > screen.xml
+              grep -q 'Places and directions are not in this version yet' screen.xml && break
+          done
+          adb exec-out screencap -p > android.png
+          grep -q 'Places and directions are not in this version yet' screen.xml
+      - name: Show that nothing was asked for
+        run: |
+          adb shell dumpsys package edu.uams.wayfinding | sed -n '/requested permissions:/,/User 0/p' | tee permissions.txt
+          grep -q 'android.permission.INTERNET' permissions.txt
+          ! grep -q 'permissioncontroller' screen.xml
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-screen
+          path: |
+            android.png
+            screen.xml
+            emulator.log
 
-    ios:
-        name: iOS simulator
-        runs-on: macos-26
-        timeout-minutes: 40
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  node-version: 22
-            - run: npm ci --ignore-scripts
-            - run: npm run sync
-            - name: Build for the simulator
-              run: |
-                  sw_vers; xcodebuild -version
-                  xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build build
-              working-directory: ios/App
-            - name: Open the app
-              run: |
-                  APP=ios/App/build/Build/Products/Debug-iphonesimulator/App.app
-                  test -f "$APP/public/index.html"
-                  PHONE=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
-                  xcrun simctl list devices available | grep "$PHONE"
-                  xcrun simctl bootstatus "$PHONE" -b
-                  xcrun simctl install "$PHONE" "$APP"
-                  xcrun simctl launch "$PHONE" edu.uams.wayfinding | tee launch.txt
-                  sleep 20
-                  xcrun simctl spawn "$PHONE" launchctl list | grep edu.uams.wayfinding
-                  xcrun simctl io "$PHONE" screenshot ios.png
-            - if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: ios-screen
-                  path: ios.png
+  ios:
+    name: iOS simulator
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run sync
+      - name: Build for the simulator
+        run: |
+          sw_vers; xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build build
+        working-directory: ios/App
+      - name: Open the app
+        run: |
+          APP=ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+          test -f "$APP/public/index.html"
+          PHONE=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcrun simctl list devices available | grep "$PHONE"
+          xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl install "$PHONE" "$APP"
+          xcrun simctl launch "$PHONE" edu.uams.wayfinding | tee launch.txt
+          sleep 20
+          xcrun simctl spawn "$PHONE" launchctl list | grep edu.uams.wayfinding
+          xcrun simctl io "$PHONE" screenshot ios.png
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-screen
+          path: ios.png
